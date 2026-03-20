@@ -1,0 +1,17 @@
+{
+  "default": "company1",
+  "instances": {
+    "company1": {
+      "label": "Company 1",
+      "baseUrl": "https://company1.backlog.com",
+      "apiKey": "your_api_key_here",
+      "defaultProject": "PROJECT_KEY"
+    },
+    "company2": {
+      "label": "Company 2",
+      "baseUrl": "https://company2.backlog.com",
+      "apiKey": "your_api_key_here",
+      "defaultProject": "PROJECT_KEY"
+    }
+  }
+}

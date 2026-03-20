@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #333; line-height: 1.6; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+    header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px 0; margin-bottom: 30px; }
+    header .container { display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.5rem; }
+    header p { opacity: 0.9; font-size: 0.9rem; }
+    .btn { display: inline-block; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 0.875rem; cursor: pointer; border: none; transition: all 0.2s; }
+    .btn-primary { background: white; color: #667eea; }
+    .btn-primary:hover { background: #f0f0f0; }
+    .btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+    .btn-success { background: #10b981; color: white; }
+    .btn-success:hover { background: #059669; }
+    .btn-danger { background: #ef4444; color: white; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-secondary { background: #6b7280; color: white; }
+    .btn-secondary:hover { background: #4b5563; }
+    .btn-info { background: #3b82f6; color: white; }
+    .btn-info:hover { background: #2563eb; }
+    .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; }
+    .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .card { background: white; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .card-header { padding: 16px 20px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+    .card-header h2 { font-size: 1.1rem; }
+    .card-body { padding: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f9fafb; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; color: #6b7280; }
+    td { font-size: 0.9rem; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+    .badge-default { background: #dbeafe; color: #1e40af; }
+    .badge-env { background: #fef3c7; color: #92400e; }
+    .badge-literal { background: #fce7f3; color: #9d174d; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .empty-state { text-align: center; padding: 40px; color: #6b7280; }
+    .empty-state h3 { margin-bottom: 8px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .stat-card .label { font-size: 0.85rem; color: #6b7280; margin-bottom: 4px; }
+    .stat-card .value { font-size: 1.5rem; font-weight: 700; color: #1f2937; }
+    .test-result { margin-top: 8px; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; }
+    .test-success { background: #d1fae5; color: #065f46; }
+    .test-fail { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div>
+        <h1>Backlog MCP</h1>
+        <p>Configuration Manager</p>
+      </div>
+      <a href="/instances/add" class="btn btn-primary">+ Add Instance</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <% if (typeof req !== 'undefined' && req.query.success) { %>
+      <div class="alert alert-success"><%= req.query.success %></div>
+    <% } %>
+    <% if (typeof req !== 'undefined' && req.query.error) { %>
+      <div class="alert alert-error"><%= req.query.error %></div>
+    <% } %>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="label">Total Instances</div>
+        <div class="value"><%= instanceCount %></div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Default Instance</div>
+        <div class="value"><%= defaultKey || 'None' %></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Backlog Instances</h2>
+        <a href="/instances/add" class="btn btn-sm btn-success">+ Add New</a>
+      </div>
+      <div class="card-body">
+        <% if (instances.length === 0) { %>
+          <div class="empty-state">
+            <h3>No instances configured</h3>
+            <p>Add your first Backlog instance to get started.</p>
+            <br>
+            <a href="/instances/add" class="btn btn-primary">Add Instance</a>
+          </div>
+        <% } else { %>
+          <table>
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Label</th>
+                <th>Base URL</th>
+                <th>API Key</th>
+                <th>Project</th>
+                <th>Default</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% instances.forEach(inst => { %>
+                <tr>
+                  <td><strong><%= inst.key %></strong></td>
+                  <td><%= inst.label %></td>
+                  <td><code><%= inst.baseUrl %></code></td>
+                  <td>
+                    <span class="<%= inst.apiKeyIsEnv ? 'badge badge-env' : 'badge badge-literal' %>">
+                      <%= inst.apiKeyIsEnv ? 'ENV: ' + inst.apiKeyVar : inst.apiKeyDisplay %>
+                    </span>
+                  </td>
+                  <td><%= inst.defaultProject || '-' %></td>
+                  <td>
+                    <% if (inst.isDefault) { %>
+                      <span class="badge badge-default">Default</span>
+                    <% } else { %>
+                      <form method="POST" action="/instances/set-default/<%= inst.key %>" style="display:inline">
+                        <button type="submit" class="btn btn-sm btn-secondary">Set Default</button>
+                      </form>
+                    <% } %>
+                  </td>
+                  <td>
+                    <div class="actions">
+                      <button class="btn btn-sm btn-info" onclick="testConnection('<%= inst.key %>')">Test</button>
+                      <a href="/instances/edit/<%= inst.key %>" class="btn btn-sm btn-secondary">Edit</a>
+                      <form method="POST" action="/instances/delete/<%= inst.key %>" style="display:inline" onsubmit="return confirm('Delete instance <%= inst.key %>?')">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                      </form>
+                    </div>
+                    <div id="test-result-<%= inst.key %>"></div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function testConnection(key) {
+      const resultDiv = document.getElementById('test-result-' + key);
+      resultDiv.innerHTML = '<div class="test-result">Testing...</div>';
+
+      fetch('/instances/test/' + key, { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            resultDiv.innerHTML = '<div class="test-result test-success">✓ ' + data.message + '</div>';
+          } else {
+            resultDiv.innerHTML = '<div class="test-result test-fail">✗ ' + data.message + '</div>';
+          }
+          setTimeout(() => { resultDiv.innerHTML = ''; }, 5000);
+        })
+        .catch(err => {
+          resultDiv.innerHTML = '<div class="test-result test-fail">✗ ' + err.message + '</div>';
+        });
+    }
+
+    // Auto-dismiss alerts
+    setTimeout(() => {
+      document.querySelectorAll('.alert').forEach(el => el.style.display = 'none');
+    }, 5000);
+  </script>
+</body>
+</html>

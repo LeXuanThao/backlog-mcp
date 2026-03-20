@@ -1,0 +1,27 @@
+{
+  "servers": {
+    "backlog": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/src/mcp-server.js"],
+      "env": {
+        "BACKLOG_A_API_KEY": "${input:backlog-a-key}",
+        "BACKLOG_B_API_KEY": "${input:backlog-b-key}"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "id": "backlog-a-key",
+      "type": "promptString",
+      "description": "API Key cho Backlog A (company-a.backlog.com)",
+      "password": true
+    },
+    {
+      "id": "backlog-b-key",
+      "type": "promptString",
+      "description": "API Key cho Backlog B (company-b.backlogtool.com)",
+      "password": true
+    }
+  ]
+}
